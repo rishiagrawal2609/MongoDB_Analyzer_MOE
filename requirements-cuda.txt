@@ -1,0 +1,4 @@
+# CUDA-only extras. Install in addition to requirements.txt on Linux+NVIDIA:
+#   pip install -r requirements.txt -r requirements-cuda.txt
+
+bitsandbytes>=0.43.0

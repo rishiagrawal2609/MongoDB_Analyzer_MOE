@@ -1,0 +1,29 @@
+# Apple Silicon (Metal) base-model configuration.
+#
+# A 32B-class model will not fit in Mac unified memory in any practical
+# setup, so by default we point the MPS path at a much smaller Qwen
+# variant. Override ``model_name`` to a 7B / 14B variant if you have
+# sufficient RAM (M2 Ultra / M3 Max with 64GB+).
+#
+# Use with:
+#   python models/1_query_translator/src/finetune.py \
+#       --config models/1_query_translator/training_config.mps.yaml \
+#       --base-config config/qwen_base_config.mps.yaml
+
+model_name: "Qwen/Qwen3.6-35B"
+trust_remote_code: true
+torch_dtype: "float16"     # MPS supports fp16 reliably; bf16 has gaps.
+
+# Bits-and-bytes is CUDA-only; the runtime patches this to false on MPS,
+# but we set it explicitly here for clarity.
+load_in_4bit: false
+
+# Tokenizer / generation defaults.
+max_seq_length: 1024       # smaller than the 2048 used on CUDA
+pad_token: "<|endoftext|>"
+eos_token: "<|im_end|>"
+
+tool_call_open: "<tool_call>"
+tool_call_close: "</tool_call>"
+tool_response_open: "<tool_response>"
+tool_response_close: "</tool_response>"

@@ -1,0 +1,12 @@
+model_id: "performance_analyzer_fast"
+output_dir: "./models/3_performance_analyzer/checkpoints_fast"
+
+train_file: "./models/3_performance_analyzer/data/processed/train_small.jsonl"
+eval_file: "./models/3_performance_analyzer/data/processed/eval_small.jsonl"
+
+system_persona: |
+  You are a MongoDB query-performance analyst. Given an explain() plan,
+  profiler entry or aggregation pipeline timing, call exactly one tool to
+  return a precise diagnosis. Always explain the symptom (COLLSCAN, large
+  totalDocsExamined / nReturned ratio, in-memory SORT, blocking $group)
+  and tie the recommendation to it.

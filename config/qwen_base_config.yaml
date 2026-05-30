@@ -1,0 +1,30 @@
+# Shared base-model configuration.
+#
+# The user requested fine-tuning a "Qwen 3.6:35b" model. The closest
+# publicly-available open-weight Qwen model in that size class is
+# Qwen2.5-32B. Set ``model_name`` to whatever Qwen checkpoint you have
+# access to (e.g. Qwen/Qwen2.5-32B, Qwen/Qwen2.5-72B, or a private 35B
+# build). All downstream code reads the model identifier from this file,
+# so swapping bases requires no code changes.
+
+model_name: "Qwen/Qwen2.5-32B"
+trust_remote_code: true
+torch_dtype: "bfloat16"
+
+# 4-bit quantisation makes a 32B-class model fit on a single 80GB GPU.
+load_in_4bit: true
+bnb_4bit_compute_dtype: "bfloat16"
+bnb_4bit_quant_type: "nf4"
+bnb_4bit_use_double_quant: true
+
+# Tokenizer / generation defaults
+max_seq_length: 2048
+pad_token: "<|endoftext|>"
+eos_token: "<|im_end|>"
+
+# Native Qwen tool-call delimiters (do not change unless retraining the
+# tool-calling format from scratch).
+tool_call_open: "<tool_call>"
+tool_call_close: "</tool_call>"
+tool_response_open: "<tool_response>"
+tool_response_close: "</tool_response>"

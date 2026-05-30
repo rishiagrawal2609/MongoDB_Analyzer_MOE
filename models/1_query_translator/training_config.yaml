@@ -1,0 +1,22 @@
+# Per-model overrides for the query-translator. The shared defaults live
+# in ../../config/training_params.yaml and are loaded first; values here
+# win on conflict.
+
+model_id: "query_translator"
+output_dir: "./models/1_query_translator/checkpoints"
+
+train_file: "./models/1_query_translator/data/processed/train.jsonl"
+eval_file: "./models/1_query_translator/data/processed/eval.jsonl"
+
+system_persona: |
+  You are a MongoDB query expert. Given a natural-language description of
+  what data the user wants, emit exactly one tool call that returns either
+  a MongoDB find query or an aggregation pipeline. Always use proper BSON
+  syntax for operators ($gt, $in, $regex, ...). Prefer aggregation
+  pipelines for grouped/computed results, and find() for single-collection
+  retrievals.
+
+num_train_epochs: 3
+per_device_train_batch_size: 4
+gradient_accumulation_steps: 4
+learning_rate: 1.0e-4

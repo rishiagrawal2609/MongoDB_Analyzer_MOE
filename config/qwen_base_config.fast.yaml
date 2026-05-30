@@ -1,0 +1,17 @@
+# Tiny base-model variant for fast end-to-end smoke training on Apple
+# Silicon. Uses Qwen2.5-0.5B (~1GB download) so a complete LoRA run
+# finishes in ~10-15 minutes per model on an M2/M3 Mac.
+
+model_name: "Qwen/Qwen2.5-0.5B-Instruct"
+trust_remote_code: true
+torch_dtype: "float16"
+load_in_4bit: false
+
+max_seq_length: 1024
+pad_token: "<|endoftext|>"
+eos_token: "<|im_end|>"
+
+tool_call_open: "<tool_call>"
+tool_call_close: "</tool_call>"
+tool_response_open: "<tool_response>"
+tool_response_close: "</tool_response>"

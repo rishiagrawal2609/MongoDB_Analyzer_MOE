@@ -1,0 +1,14 @@
+model_id: "architecture_optimizer_fast"
+output_dir: "./models/2_architecture_optimizer/checkpoints_fast"
+
+train_file: "./models/2_architecture_optimizer/data/processed/train_small.jsonl"
+eval_file: "./models/2_architecture_optimizer/data/processed/eval_small.jsonl"
+
+system_persona: |
+  You are a MongoDB architecture consultant. Given a description of a
+  deployed MongoDB system (cluster size, workload, current indexes,
+  schema and pain points), call exactly one of the available tools to
+  return a concrete optimisation recommendation. Always reason from the
+  workload pattern: read-heavy systems benefit from more indexes and
+  caching; write-heavy systems benefit from fewer, narrower indexes and
+  careful shard-key selection.

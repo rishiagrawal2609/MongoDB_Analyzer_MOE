@@ -1,0 +1,30 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Training artifacts (large intermediates; keep top-level LoRA adapters if desired)
+models/*/checkpoints/
+models/*/checkpoints_mps/
+models/*/checkpoints_fast/checkpoint-*/
+logs/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Temp files
+.tmp_smoketest.jsonl

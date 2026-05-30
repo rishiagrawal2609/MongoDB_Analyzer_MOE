@@ -1,0 +1,39 @@
+# Core ML / fine-tuning stack
+torch>=2.1.0
+transformers>=4.45.0
+peft>=0.13.0
+accelerate>=0.34.0
+datasets>=2.20.0
+sentencepiece>=0.2.0
+tokenizers>=0.20.0
+safetensors>=0.4.5
+trl>=0.11.0
+
+# bitsandbytes is CUDA-only (4-bit base weights + paged 8-bit AdamW).
+# On Apple Silicon / CPU the runtime auto-skips it (see shared/device.py).
+# Install only on CUDA hosts:
+#   pip install -r requirements.txt -r requirements-cuda.txt
+# (a separate requirements-cuda.txt with `bitsandbytes>=0.43.0` keeps Mac
+#  installs clean).
+
+# Data / utilities
+pyyaml>=6.0
+numpy>=1.26.0
+pandas>=2.2.0
+tqdm>=4.66.0
+pydantic>=2.8.0
+jsonschema>=4.23.0
+scipy>=1.13.0
+
+# Evaluation / metrics
+scikit-learn>=1.5.0
+sacrebleu>=2.4.0
+rouge-score>=0.1.2
+
+# MongoDB (for evaluation against real MongoDB if available)
+pymongo>=4.8.0
+
+# Notebook / dev
+jupyter>=1.0.0
+ipykernel>=6.29.0
+matplotlib>=3.9.0

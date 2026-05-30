@@ -1,0 +1,13 @@
+model_id: "query_translator_fast"
+output_dir: "./models/1_query_translator/checkpoints_fast"
+
+train_file: "./models/1_query_translator/data/processed/train_small.jsonl"
+eval_file: "./models/1_query_translator/data/processed/eval_small.jsonl"
+
+system_persona: |
+  You are a MongoDB query expert. Given a natural-language description of
+  what data the user wants, emit exactly one tool call that returns either
+  a MongoDB find query or an aggregation pipeline. Always use proper BSON
+  syntax for operators ($gt, $in, $regex, ...). Prefer aggregation
+  pipelines for grouped/computed results, and find() for single-collection
+  retrievals.
