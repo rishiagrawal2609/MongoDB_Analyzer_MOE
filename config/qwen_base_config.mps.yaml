@@ -10,7 +10,7 @@
 #       --config models/1_query_translator/training_config.mps.yaml \
 #       --base-config config/qwen_base_config.mps.yaml
 
-model_name: "Qwen/Qwen3.6-35B"
+model_name: "Qwen/Qwen2.5-0.5B"
 trust_remote_code: true
 torch_dtype: "float16"     # MPS supports fp16 reliably; bf16 has gaps.
 

@@ -31,11 +31,6 @@ from shared.tool_calling_formats import (   # noqa: E402
 )
 from shared.utils import load_yaml, read_jsonl  # noqa: E402
 
-
-# ---------------------------------------------------------------------------
-# Dataset construction
-# ---------------------------------------------------------------------------
-
 def _format_user_turn(instruction: str, ctx: str | None) -> str:
     if ctx:
         return f"{instruction}\n\nContext:\n{ctx}"
@@ -139,11 +134,6 @@ def build_chat_dataset(
         })
 
     return Dataset.from_list(tokenised)
-
-
-# ---------------------------------------------------------------------------
-# Training driver
-# ---------------------------------------------------------------------------
 
 @dataclass
 class FinetuneArgs:
@@ -316,9 +306,6 @@ def run_lora_finetune(args: FinetuneArgs) -> None:
         json.dump({"persona": args.persona, "tools": args.tools}, f, indent=2)
 
 
-# ---------------------------------------------------------------------------
-# Config resolution
-# ---------------------------------------------------------------------------
 
 def resolve_config(
     model_yaml: str | os.PathLike,
