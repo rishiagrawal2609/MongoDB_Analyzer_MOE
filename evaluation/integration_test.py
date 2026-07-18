@@ -54,9 +54,6 @@ def _import_tool_defs(rel_path: str):
     return mod.TOOLS
 
 
-# ---------------------------------------------------------------------------
-# Mock tokenizer (just enough for build_chat_dataset)
-# ---------------------------------------------------------------------------
 
 class _MockTokenizer:
     """Toy whitespace tokenizer that supports ``apply_chat_template``."""
@@ -76,9 +73,6 @@ class _MockTokenizer:
         return [hash(w) & 0xFFFF for w in text.split()]
 
 
-# ---------------------------------------------------------------------------
-# Tests
-# ---------------------------------------------------------------------------
 
 def test_tool_call_roundtrip() -> tuple[bool, str]:
     rendered = render_tool_call("foo", {"a": 1, "b": [2, 3]})

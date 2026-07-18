@@ -86,7 +86,10 @@ def patch_training_config(cfg: dict[str, Any], backend: str | None = None) -> di
         out["per_device_train_batch_size"] = 1
         out["per_device_eval_batch_size"] = min(out.get("per_device_eval_batch_size", 1), 2)
         out["gradient_accumulation_steps"] = max(out.get("gradient_accumulation_steps", 4), 16)
-        out["max_seq_length"] = min(out.get("max_seq_length", 2048), 1024)
+        # Respect an explicitly configured max_seq_length: clamping it below
+        # the prompt length silently truncates the system prompt out of every
+        # training example (the fast profile needs 1536 for models 2/3).
+        out.setdefault("max_seq_length", 1024)
         out["report_to"] = ["none"]
     else:  # cpu
         out["bf16"] = False
@@ -94,7 +97,7 @@ def patch_training_config(cfg: dict[str, Any], backend: str | None = None) -> di
         out["per_device_train_batch_size"] = 1
         out["per_device_eval_batch_size"] = 1
         out["gradient_accumulation_steps"] = max(out.get("gradient_accumulation_steps", 1), 32)
-        out["max_seq_length"] = min(out.get("max_seq_length", 2048), 512)
+        out.setdefault("max_seq_length", 512)
         out["report_to"] = ["none"]
 
     return out

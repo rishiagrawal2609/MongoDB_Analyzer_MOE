@@ -12,25 +12,115 @@ A monorepo of three specialized small language models (SLMs) fine-tuned from
 | 2 | `models/2_architecture_optimizer/` | Suggest optimizations for a deployed MongoDB architecture (indexes, sharding, schema, connection pooling). |
 | 3 | `models/3_performance_analyzer/` | Analyze MongoDB query performance (`explain()` plans, profiler output, aggregation bottlenecks). |
 
+The repo ships the **trained fast-profile LoRA adapters** for all three models
+(`models/<n>_*/checkpoints_fast/`, ~4 MB each on top of
+`Qwen/Qwen2.5-0.5B-Instruct`), so you can run evaluation and the web UI
+immediately without training anything.
+
+### Current results (fast adapters, 800-row held-out eval, greedy decoding)
+
+| Model | Tool-call validity | Name accuracy |
+|---|---|---|
+| query_translator | 94.0% | 93.3% |
+| architecture_optimizer | 73.0% | 73.0% |
+| performance_analyzer | 91.6% | 91.6% |
+
 ## Project Structure
 
 ```
 mongodb-mixture-of-slm/
+├── app/                             # FastAPI inference server + web UI
+│   ├── server.py                    #   /api/generate/stream (SSE), /api/route, /api/meta
+│   └── static/index.html            #   "MongoDB Inference Studio" single-page UI
 ├── config/                          # Shared configs (base model + training params)
+│   ├── *.yaml                       #   CUDA defaults
+│   ├── *.mps.yaml                   #   Apple Silicon profile
+│   └── *.fast.yaml                  #   Fast smoke-train profile (0.5B base)
 ├── models/
-│   ├── 1_query_translator/
+│   ├── 1_query_translator/          # data/, src/, training_config*.yaml, checkpoints_fast/
 │   ├── 2_architecture_optimizer/
 │   └── 3_performance_analyzer/
+├── scripts/
+│   ├── eval.sh                      # Inference-eval any/all models (default 100 rows)
+│   └── eval_full.sh                 # Same, pinned to the full 800-row eval
 ├── shared/
 │   ├── data_generation/             # Hybrid (real + synthetic) data generators
 │   ├── tool_calling_formats.py      # Native Qwen tool-use format helpers
-│   └── utils.py
+│   ├── ensemble.py                  # Keyword router + multi-LoRA ensemble CLI
+│   ├── device.py                    # cuda / mps / cpu detection + config patching
+│   └── training.py                  # Shared LoRA recipe (build_chat_dataset, run_lora_finetune)
 ├── evaluation/                      # Per-model evaluation scripts + metrics
 ├── notebooks/
 ├── requirements.txt
 ├── plan.md                          # Detailed plan
 └── README.md
 ```
+
+## Reproduce end-to-end (Apple Silicon, ~1 hour)
+
+Every step below was validated on an MPS Mac with the fast profile
+(`Qwen/Qwen2.5-0.5B-Instruct` base, 1 epoch on 1 000 rows per model,
+~5 min of training per model).
+
+```bash
+# 0. Setup
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+
+# 1. Generate training data (writes models/<n>/data/processed/*.jsonl)
+python models/1_query_translator/data/generate_data.py
+python models/2_architecture_optimizer/data/generate_data.py
+python models/3_performance_analyzer/data/generate_data.py
+
+# 2. Sanity-check the generated data against the tool schemas (no model load)
+scripts/eval.sh --self-check
+
+# 3. Train the three fast adapters (~5 min each on M-series)
+for m in 1_query_translator 2_architecture_optimizer 3_performance_analyzer; do
+  python models/$m/src/finetune.py \
+      --config        models/$m/training_config.fast.yaml \
+      --base-config   config/qwen_base_config.fast.yaml \
+      --shared-config config/training_params.fast.yaml
+done
+
+# 4. Evaluate (real generation; 100 rows/model by default, ~25 min/model for 800)
+scripts/eval.sh                    # all three models
+scripts/eval_full.sh optimizer     # one model, full 800 rows
+# -> metrics land in logs/eval_<model>.json + a summary table is printed
+
+# 5. Try the ensemble from the CLI (keyword-routes to the right adapter)
+python -m shared.ensemble "How do I find products with stock < 5?" --route-only
+
+# 6. Launch the web UI
+.venv/bin/uvicorn app.server:app --port 8765
+# open http://localhost:8765
+```
+
+> **Note — sequence length matters.** The fast profile pins
+> `max_seq_length: 1536` because the architecture-optimizer's system prompt
+> alone is ~910 tokens and its full training examples run 1 100–1 250 tokens.
+> Training with a smaller window silently truncates the system prompt out of
+> every example and collapses tool-call accuracy (8% instead of 73%).
+> `shared/training.py` now prints a loud warning if any example gets
+> truncated — don't ignore it.
+
+## Inference Studio (web UI)
+
+`app/server.py` serves a single-page studio on top of the ensemble:
+
+- **Auto-routing** with a live per-model keyword scoreboard (or manual model
+  selection), matched-keyword chips and a confidence verdict.
+- **Token-by-token streaming** over Server-Sent Events.
+- **Formatted output view** — the parsed tool call rendered as a readable
+  report — plus raw-JSON tool call, raw text and request tabs.
+- **Schema validation** of every generated call against the tool's
+  JSON-schema, shown as stat tiles alongside speed / latency / token counts.
+- Per-model tool-schema explorer, sample prompts, generation knobs
+  (max tokens, temperature) and session history.
+
+The server loads the base model once and hot-swaps the three LoRA adapters
+per request. First request after startup takes ~30–60 s (model load); after
+that expect ~30–45 tok/s on an M-series Mac.
 
 ## Quick Start
 
@@ -141,7 +231,7 @@ What the MPS path changes for you automatically:
 
 | Setting              | CUDA default       | Apple Silicon (auto) |
 |----------------------|--------------------|----------------------|
-| Base model           | `Qwen2.5-32B`      | `Qwen2.5-3B`         |
+| Base model           | `Qwen2.5-32B`      | `Qwen2.5-0.5B`       |
 | Quantization         | 4-bit (NF4)        | none (fp16 weights)  |
 | Optimizer            | `paged_adamw_8bit` | `adamw_torch`        |
 | Mixed precision      | `bf16=True`        | `fp16=True`          |

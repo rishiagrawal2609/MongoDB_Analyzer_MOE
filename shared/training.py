@@ -90,6 +90,7 @@ def build_chat_dataset(
         return tokenizer(text, add_special_tokens=False)["input_ids"]
 
     tokenised: list[dict[str, list[int]]] = []
+    n_trimmed = 0
     for row in rows:
         user_text = _format_user_turn(row["instruction"], row.get("input"))
         assistant_text = _format_assistant_turn(row["output"])
@@ -120,8 +121,10 @@ def build_chat_dataset(
             keep_prompt = max(1, max_seq_length - assistant_len)
             prompt_ids = prompt_ids[-keep_prompt:]
             full_ids = prompt_ids + full_ids[-assistant_len:]
+            n_trimmed += 1
         elif len(full_ids) > max_seq_length:
             full_ids = full_ids[:max_seq_length]
+            n_trimmed += 1
 
         labels = [-100] * min(len(prompt_ids), len(full_ids))
         labels.extend(full_ids[len(prompt_ids):])
@@ -133,6 +136,15 @@ def build_chat_dataset(
             "labels": labels,
         })
 
+    if n_trimmed:
+        print(
+            f"[dataset] WARNING: {n_trimmed}/{len(rows)} examples in "
+            f"{jsonl_path} exceed max_seq_length={max_seq_length}; their "
+            "system/user prompt was truncated from the left. The model will "
+            "train on prompts it never sees at inference time -- raise "
+            "max_seq_length if this affects many rows.",
+            file=sys.stderr,
+        )
     return Dataset.from_list(tokenised)
 
 @dataclass

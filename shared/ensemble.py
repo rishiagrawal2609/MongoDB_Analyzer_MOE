@@ -44,7 +44,7 @@ def route_request(text: str) -> RoutingDecision:
     """Pick the right model for ``text`` based on keyword overlap."""
     text_l = text.lower()
     scores = {
-        m: sum(1 for kw in kws if re.search(kw, text_l))
+        m: sum(1 for kw in kws if re.search(kw, text_l, re.IGNORECASE))
         for m, kws in ROUTING_KEYWORDS.items()
     }
     best_model = max(scores, key=scores.get)

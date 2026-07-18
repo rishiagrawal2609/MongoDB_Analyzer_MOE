@@ -19,9 +19,6 @@ import json
 from typing import Any
 
 
-# ---------------------------------------------------------------------------
-# Schema validation
-# ---------------------------------------------------------------------------
 
 def validate_against_tool_schema(call: dict[str, Any], tools: list[dict[str, Any]]) -> tuple[bool, str]:
     """Return ``(ok, reason)`` for a parsed tool-call against the tool list.

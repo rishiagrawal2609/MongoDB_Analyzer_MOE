@@ -10,6 +10,7 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.claude/
 
 # Jupyter
 .ipynb_checkpoints/
@@ -19,6 +20,9 @@ models/*/checkpoints/
 models/*/checkpoints_mps/
 models/*/checkpoints_fast/checkpoint-*/
 logs/
+
+# Claude Code local settings (per-user)
+.claude/settings.local.json
 
 # OS / editor
 .DS_Store

@@ -33,6 +33,10 @@ rouge-score>=0.1.2
 # MongoDB (for evaluation against real MongoDB if available)
 pymongo>=4.8.0
 
+# Inference web UI (app/server.py)
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+
 # Notebook / dev
 jupyter>=1.0.0
 ipykernel>=6.29.0
